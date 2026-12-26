@@ -26,5 +26,37 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Lightweight snowflakes: canvas, capped count, pauses when tab hidden, respects reduced motion
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var c = document.createElement('canvas');
+        c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999';
+        document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(c); });
+        var ctx = c.getContext('2d'), W, H, flakes = [], running = true;
+        function resize() {
+          W = c.width = window.innerWidth; H = c.height = window.innerHeight;
+          var n = Math.min(90, Math.floor(W / 14));
+          flakes = Array.from({ length: n }, function () {
+            return { x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2,
+                     s: 0.4 + Math.random() * 0.9, p: Math.random() * Math.PI * 2 };
+          });
+        }
+        resize(); window.addEventListener('resize', resize);
+        document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running) requestAnimationFrame(tick); });
+        function tick(t) {
+          if (!running) return;
+          ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath();
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.y += f.s; f.x += Math.sin(t / 1600 + f.p) * 0.4;
+            if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+            ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          }
+          ctx.fill(); requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+    </script>
   </body>
 </html>
