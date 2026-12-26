@@ -479,7 +479,6 @@ async function clearFeedCache(id: number, alias: string | null, newAlias: string
     await cache.deletePrefix('feeds_');
     await cache.deletePrefix('search_');
     await cache.delete(`feed_${id}`, false);
-    if (alias === newAlias) return;
     if (alias)
         await cache.delete(`feed_${alias}`, false);
     if (newAlias)
